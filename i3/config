@@ -13,7 +13,7 @@ set $mod Mod4
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
-font pango:JetBrainsMono Nerd Font 9
+font pango:JetBrainsMono Nerd Font 10
 
 # This font is widely installed, provides lots of unicode glyphs, right-to-left
 # text rendering and scalability on retina/hidpi displays (thanks to pango).
@@ -32,12 +32,18 @@ exec --no-startup-id dex --autostart --environment i3
 # exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock --nofork
 exec --no-startup-id xset s off
 
-# NetworkManager is the most popular way to manage wireless networks on Linux,
-# and nm-applet is a desktop environment-independent system tray GUI for it.
+# nm-applet kept for tray menu; network also shown as an i3blocks chip.
 exec --no-startup-id nm-applet
 
+# --- tray replacements / eww panels -----------------------------------------
+# network connections GUI (replaces the nm-applet tray icon)
+bindsym $mod+Shift+n exec --no-startup-id nm-connection-editor
+# show/hide xpad sticky notes (its tray icon cannot be hidden, so this is handy)
+bindsym $mod+Shift+x exec --no-startup-id xpad -t
+
 # Use pactl to adjust volume in PulseAudio.
-set $refresh_i3status killall -SIGUSR1 i3status
+# status.sh polls every 1s, so no refresh signal is needed (was: killall -SIGUSR1 i3status)
+set $refresh_i3status true
 bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +10% && $refresh_i3status
 bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -10% && $refresh_i3status
 bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
@@ -211,37 +217,27 @@ bindsym $mod+r mode "resize"
 # Start i3bar to display a workspace bar (plus the system information i3status
 # finds out, if available)
 
-bar {
-status_command SCRIPT_DIR=~/.config/i3blocks/scripts i3blocks
-position bottom
-font pango:JetBrainsMono Nerd Font 10
+exec_always --no-startup-id ~/.config/eww/scripts/launch
 
-colors {
-    background        #16191D
-    statusline        #D8DEE9
-    separator         #e40f1d
+# --- bar replaced by EWW (Glyph Cluster) -----------------------------------
+# To revert: restore the i3blocks bar block from ~/.config/i3/backups/
+# and remove `exec --no-startup-id ... eww ...` lines below.
+# --------------------------------------------------------------------------
 
-    focused_workspace  #e40f1d #1B1F26 #ECEFF4
-    active_workspace   #e40f1d #1B1F26 #ECEFF4
-    inactive_workspace #1B1F26 #1B1F26 #59677E
-    urgent_workspace   #BF616A #BF616A #ECEFF4
-    binding_mode       #D08770 #1B1F26 #ECEFF4
-}
+default_border pixel 2
+new_float pixel 2
 
-}
+gaps inner 6
+gaps outer 14
+gaps bottom 72
 
-default_border pixel 1
-new_float pixel 1
+client.background        #1A1F27
 
-gaps inner 3
-gaps outer 2
-
-client.background        #1B1F26
-
-client.focused          #e40f1d #1B1F26 #ECEFF4 #e40f1d #e40f1d
-client.focused_inactive #e40f1d #1B1F26 #8FA8A5 #e40f1d #e40f1d
-client.unfocused        #1B1F26 #1B1F26 #59677E #e40f1d #1B1F26
-client.urgent           #BF616A #BF616A #ECEFF4 #BF616A #BF616A
+# focused = amber outline, everything else dissolves into the background
+client.focused          #FFB454 #1A1F27 #E8EBF0 #FFB454 #FFB454
+client.focused_inactive #5C6879 #1A1F27 #5C6879 #5C6879 #1A1F27
+client.unfocused        #1A1F27 #1A1F27 #5C6879 #1A1F27 #1A1F27
+client.urgent           #FF6B5E #FF6B5E #0A0D11 #FF6B5E #FF6B5E
 
 
 
@@ -250,7 +246,8 @@ client.urgent           #BF616A #BF616A #ECEFF4 #BF616A #BF616A
 
 
 exec_always --no-startup-id "bash -c ./enable_tap_to_click.sh"
-exec_always --no-startup-id "feh --bg-scale ~/Wallpapers/red.jpg"
+exec_always --no-startup-id "feh --bg-fill ~/Wallpapers/walpaper4.jpg"
+# old wallpaper (revert): feh --bg-scale ~/Wallpapers/red.jpg
 
 exec_always --no-startup-id "xset s off"
 exec_always --no-startup-id "xset -dpms"
@@ -259,16 +256,14 @@ exec_always --no-startup-id "redshift -P -O 3900"
 exec_always --no-startup-id "xgamma -gamma 1.2"
 exec --no-startup-id /home/tamim/.config/i3/enable_tap_to_click.sh
 exec_always --no-startup-id "xrdb -merge ~/.Xresources"
+# parcellite tray icon (menu) + Ctrl+Alt+P
 exec_always --no-startup-id parcellite
 
-exec_always --no-startup-id killall conky; conky -c ~/.config/conky/conky.conf
-
-for_window [class="Conky"] floating enable, border none, move position 1700 20
-
-exec_always --no-startup-id picom --backend glx
 
 
-for_window [class="Conky"] floating enable, border none
+exec --no-startup-id picom --backend glx
+
+
 # blocker: covers the feed column on feed URLs. Comment this out and reload i3
 # (Mod+Shift+c) to stop it. It ignores Ctrl+C, SIGTERM and SIGHUP, so this line is
 # the only way in or out.

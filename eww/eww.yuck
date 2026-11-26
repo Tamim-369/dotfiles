@@ -1,0 +1,246 @@
+; ============================================================
+; Glyph Cluster - EWW bar (X11 / i3)
+; Palette: base #0A0D11 panel #12161C surf #1E2530
+;          text #E8EBF0 dim #5C6879
+;          amber #FFB454 coral #FF6B5E cyan #4DD6E8 green #8FD98A
+; ============================================================
+
+; ---------- polls / listens ----------
+(deflisten workspace :initial "(box :class \"works\" :orientation \"h\" :spacing 6 :space-evenly \"false\" (button :class \"w-unoccupied\" \"\") (button :class \"w-unoccupied\" \"\") (button :class \"w-unoccupied\" \"\") (button :class \"w-unoccupied\" \"\") (button :class \"w-unoccupied\" \"\") (button :class \"w-unoccupied\" \"\"))"
+  "~/.config/eww/scripts/workspaces_saim")
+
+(defpoll vol :interval "1s" :initial '{"level":0,"muted":false,"icon":"󰝟"}'
+  "~/.config/eww/scripts/volume")
+
+(defpoll net :interval "5s" :initial '{"ssid":"","signal":0,"connected":false,"icon":"󰤭"}'
+  "~/.config/eww/scripts/net")
+
+(defpoll bat :interval "15s" :initial '{"capacity":0,"status":"Unknown","icon":"󰁹"}'
+  "~/.config/eww/scripts/battery")
+
+(defpoll tempc :interval "5s" :initial "0"
+  "~/.config/eww/scripts/temp")
+
+
+(defpoll time_hm :interval "10s" "date '+%-I:%M %p'")
+(defpoll time_full :interval "30s" "date '+%A, %d %B %Y'")
+(defpoll time_date :interval "60s" "date '+%a %d %b'")
+
+; ---------- helpers ----------
+(defwidget chip [icon text color ?class ?onclick ?tooltip]
+  (eventbox :cursor {onclick != "" ? "pointer" : "default"}
+            :onclick onclick
+            :tooltip tooltip
+    (box :class "chip ${class}" :space-evenly false :spacing 8
+      (label :class "chip-icon" :style "color: ${color};" :text icon)
+      (label :class "chip-text" :text text))))
+
+(defwidget sep []
+  (box :class "sep" :valign "center"))
+
+; ---------- search ----------
+(defwidget search-btn []
+  (eventbox :cursor "pointer" :onclick "rofi -show drun &" :tooltip "Search / Launch"
+    (box :class "search-btn"
+      (label :text ""))))
+
+; ---------- workspaces ----------
+(defwidget ws []
+  (box :halign "start" :valign "center" :space-evenly false
+    (literal :content workspace)))
+
+(defwidget left []
+  (box :class "left" :orientation "h" :space-evenly false :spacing 10 :halign "start" :valign "center"
+    (search-btn)
+    (ws)))
+
+; ---------- clock (center) ----------
+(defwidget clock []
+  (eventbox :cursor "pointer" :onclick "setsid -f ~/.config/eww/scripts/popup cal-popup"
+    (box :class "clock" :space-evenly false :spacing 10 :halign "center"
+      (label :class "clock-time" :text time_hm)
+      (label :class "clock-date" :text time_date))))
+
+; ---------- right side modules ----------
+(defwidget metric-cpu []
+  (chip :icon ""
+        :text "${round(EWW_CPU.avg, 0)}%"
+        :color "#4DD6E8"
+        :tooltip "CPU ${round(EWW_CPU.avg, 1)}%"))
+
+(defwidget metric-ram []
+  (chip :icon ""
+        :text "${round(EWW_RAM.used_mem_perc, 0)}%"
+        :color "#4DD6E8"
+        :tooltip "RAM ${round(EWW_RAM.used_mem / 1073741824, 1)}G / ${round(EWW_RAM.total_mem / 1073741824, 1)}G"))
+
+(defwidget metric-temp []
+  (chip :icon ""
+        :text "${tempc}°"
+        :color {tempc > 85 ? "#FF6B5E" : "#4DD6E8"}
+        :tooltip "CPU temperature"))
+
+(defwidget metric-disk []
+  (chip :icon ""
+        :text "${round(EWW_DISK["/"].used_perc, 0)}%"
+        :color "#4DD6E8"
+        :tooltip "Disk / ${round(EWW_DISK["/"].used / 1073741824, 1)}G / ${round(EWW_DISK["/"].total / 1073741824, 1)}G"))
+
+(defwidget metric-vol []
+  (chip :icon {vol.icon}
+        :text "${vol.muted ? "muted" : "${vol.level}%"}"
+        :color {vol.muted ? "#5C6879" : "#4DD6E8"}
+        :onclick "setsid -f ~/.config/eww/scripts/popup vol-popup"
+        :tooltip "Volume — click for slider"))
+
+(defwidget metric-net []
+  (chip :icon {net.icon}
+        :text {net.connected ? (net.ssid != "" ? net.ssid : "connected") : "offline"}
+        :color {net.connected ? "#4DD6E8" : "#5C6879"}
+        :onclick "setsid -f ~/.config/eww/scripts/popup net-popup"
+        :tooltip "Network — click for details"))
+
+(defwidget metric-bat []
+  (chip :icon {bat.icon}
+        :text "${bat.capacity}%"
+        :color {bat.capacity < 20 && bat.status != "Charging" ? "#FF6B5E" : "#4DD6E8"}
+        :onclick "setsid -f ~/.config/eww/scripts/popup bat-popup"
+        :tooltip "Battery ${bat.status}"))
+
+(defwidget power-btn []
+  (eventbox :cursor "pointer" :onclick "setsid -f ~/.config/eww/scripts/popup power-popup" :tooltip "Power menu"
+    (box :class "power-btn"
+      (label :text "⏻"))))
+
+(defwidget right []
+  (box :class "right" :orientation "h" :space-evenly false :spacing 6 :halign "end"
+    (metric-cpu)
+    (metric-ram)
+    (metric-temp)
+    (metric-disk)
+    (sep)
+    (metric-vol)
+    (metric-net)
+    (metric-bat)
+    (sep)
+    (systray :class "tray" :icon-size 18 :spacing 10 :prepend-new true)
+    (sep)
+    (power-btn)))
+
+; ---------- bar ----------
+(defwidget bar []
+  (centerbox :class "bar" :orientation "h"
+    (left)
+    (clock)
+    (right)))
+
+(defwindow bar
+  :monitor 0
+  :geometry (geometry :x "0%" :y "-16px" :width "95%" :height "46px" :anchor "bottom center")
+  :stacking "fg"
+  :reserve (struts :distance "72px" :side "bottom")
+  :windowtype "dock"
+  :wm-ignore true
+  (bar))
+
+; ---------- click-outside closer ----------
+(defwindow closer
+  :monitor 0
+  :geometry (geometry :x "0%" :y "0%" :width "100%" :height "1016px" :anchor "top left")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  :focusable false
+  (eventbox :onclick "setsid -f ~/.config/eww/scripts/popup close-all"
+    (box :class "closer")))
+
+; ============================================================
+; Popups
+; ============================================================
+
+; ---------- calendar popup ----------
+(defwindow cal-popup
+  :monitor 0
+  :geometry (geometry :x "0%" :y "-74px" :width "420px" :height "420px" :anchor "bottom center")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  (box :class "popup cal-popup" :orientation "v" :space-evenly false :spacing 12
+    (label :class "cal-title" :halign "start" :text time_full)
+    (box :class "cal-body" :vexpand true
+      (calendar :class "cal" :show-heading true :show-day-names true :show-week-numbers false))))
+
+; ---------- volume popup ----------
+(defwindow vol-popup
+  :monitor 0
+  :geometry (geometry :x "-20px" :y "-74px" :width "300px" :height "120px" :anchor "bottom right")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 14
+    (box :orientation "h" :space-evenly false :spacing 10
+      (label :class "popup-title" :text "Volume")
+      (box :hexpand true)
+      (button :class "popup-action" :onclick "pactl set-sink-mute @DEFAULT_SINK@ toggle" {vol.muted ? "Unmute" : "Mute"}))
+    (box :orientation "h" :space-evenly false :spacing 12
+      (label :class "vol-icon" :text {vol.icon})
+      (scale :class "vol-scale" :hexpand true :min 0 :max 101 :value {vol.level} :onchange "pactl set-sink-volume @DEFAULT_SINK@ {}%")
+      (label :class "vol-val" :text "${vol.level}%"))
+    (box :orientation "h" :space-evenly false :spacing 10
+      (button :class "popup-action" :onclick "pavucontrol &" "Open Mixer"))))
+
+; ---------- network popup ----------
+(defwindow net-popup
+  :monitor 0
+  :geometry (geometry :x "-140px" :y "-74px" :width "340px" :height "160px" :anchor "bottom right")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 12
+    (box :orientation "h" :space-evenly false :spacing 10
+      (label :class "popup-title" :text "Network")
+      (box :hexpand true)
+      (label :class {net.connected ? "status-ok" : "status-off"} :text {net.connected ? "Connected" : "Offline"}))
+    (box :class "popup-row" :orientation "h" :space-evenly false :spacing 10
+      (label :class "popup-k" :text "SSID")
+      (box :hexpand true)
+      (label :class "popup-v" :text {net.ssid != "" ? net.ssid : "—"}))
+    (box :class "popup-row" :orientation "h" :space-evenly false :spacing 10
+      (label :class "popup-k" :text "Signal")
+      (box :hexpand true)
+      (label :class "popup-v" :text {net.connected ? "${net.signal}%" : "—"}))
+    (box :orientation "h" :space-evenly false :spacing 10 :halign "end"
+      (button :class "popup-action" :onclick "nm-connection-editor &" "Connections")
+      (button :class "popup-action" :onclick "nmcli radio wifi $([ \"$(nmcli -t -f WIFI g)\" = enabled ] && echo off || echo on)" "Toggle Wi-Fi"))))
+
+; ---------- battery popup ----------
+(defwindow bat-popup
+  :monitor 0
+  :geometry (geometry :x "-260px" :y "-74px" :width "280px" :height "140px" :anchor "bottom right")
+  :stacking "fg"
+  :windowtype "dialog"
+  :wm-ignore true
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 12
+    (label :class "popup-title" :halign "start" :text "Battery")
+    (box :class "popup-row" :orientation "h" :space-evenly false
+      (label :class "popup-k" :text "Level") (box :hexpand true)
+      (label :class "popup-v" :text "${bat.capacity}%"))
+    (box :class "popup-row" :orientation "h" :space-evenly false
+      (label :class "popup-k" :text "Status") (box :hexpand true)
+      (label :class "popup-v" :text {bat.status}))
+    (progress :class "bat-bar" :value {bat.capacity} :orientation "h")))
+
+; ---------- power popup ----------
+(defwindow power-popup
+  :monitor 0
+  :geometry (geometry :x "-10px" :y "-74px" :width "220px" :height "220px" :anchor "bottom right")
+  :stacking "overlay"
+  :windowtype "dialog"
+  :wm-ignore true
+  (box :class "popup" :orientation "v" :space-evenly false :spacing 8
+    (label :class "popup-title" :halign "start" :text "Power")
+    (button :class "power-item" :onclick "i3lock -c 0A0D11 &" "  Lock")
+    (button :class "power-item" :onclick "i3-msg exit" "󰍃  Logout")
+    (button :class "power-item" :onclick "systemctl suspend" "󰤄  Suspend")
+    (button :class "power-item power-danger" :onclick "systemctl reboot" "󰜉  Reboot")
+    (button :class "power-item power-danger" :onclick "systemctl poweroff" "⏻  Shutdown")))

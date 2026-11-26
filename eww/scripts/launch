@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+export PATH="$HOME/.local/bin:$PATH"
+EWW="eww -c $HOME/.config/eww"
+# start daemon if not running
+if ! pgrep -x eww >/dev/null; then
+  $EWW daemon &
+  sleep 1
+fi
+# open bar
+$EWW active-windows 2>/dev/null | grep -q '^bar: bar' || $EWW open bar

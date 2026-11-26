@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Outputs JSON: {"ssid":"...","signal":60,"connected":true,"icon":"..."}
+line=$(nmcli -t -f ACTIVE,SSID,SIGNAL dev wifi 2>/dev/null | grep '^yes:' | head -1)
+if [ -n "$line" ]; then
+  ssid=$(printf '%s' "$line" | cut -d: -f2)
+  signal=$(printf '%s' "$line" | cut -d: -f3)
+  [ -z "$signal" ] && signal=0
+  if [ "$signal" -lt 25 ]; then icon="󰤟"
+  elif [ "$signal" -lt 50 ]; then icon="󰤢"
+  elif [ "$signal" -lt 75 ]; then icon="󰤥"
+  else icon="󰤨"; fi
+  # escape ssid for json
+  ssid_json=$(printf '%s' "$ssid" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')
+  printf '{"ssid":%s,"signal":%s,"connected":true,"icon":"%s"}\n' "$ssid_json" "$signal" "$icon"
+else
+  # check if wired/other connected
+  state=$(nmcli -t -f TYPE,STATE dev 2>/dev/null | grep ':connected' | head -1 | cut -d: -f1)
+  if [ -n "$state" ]; then
+    printf '{"ssid":"%s","signal":100,"connected":true,"icon":"󰈀"}\n' "$state"
+  else
+    printf '{"ssid":"","signal":0,"connected":false,"icon":"󰤭"}\n'
+  fi
+fi

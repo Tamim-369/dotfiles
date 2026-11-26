@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Outputs JSON: {"level":50,"muted":false,"icon":"..."}
+muted=$(pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | awk '{print $2}')
+level=$(pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]\+%' | head -1 | tr -d '%')
+[ -z "$level" ] && level=0
+if [ "$muted" = "yes" ]; then
+  icon="󰝟"; m=true
+elif [ "$level" -lt 30 ]; then
+  icon="󰕿"; m=false
+elif [ "$level" -lt 70 ]; then
+  icon="󰖀"; m=false
+else
+  icon="󰕾"; m=false
+fi
+printf '{"level":%s,"muted":%s,"icon":"%s"}\n' "$level" "$m" "$icon"

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+cap=$(cat /sys/class/power_supply/BAT0/capacity 2>/dev/null)
+status=$(cat /sys/class/power_supply/BAT0/status 2>/dev/null)
+[ -z "$cap" ] && cap=0
+[ -z "$status" ] && status="Unknown"
+
+# Treat plugged-in states as charging for icon display
+plugged=false
+case "$status" in
+  Charging|Full|"Not charging") plugged=true ;;
+esac
+# Also check AC adapter if status is ambiguous
+if [ "$plugged" = false ]; then
+  for ac in /sys/class/power_supply/AC*/online /sys/class/power_supply/ADP*/online /sys/class/power_supply/ACAD/online; do
+    [ "$(cat "$ac" 2>/dev/null)" = "1" ] && plugged=true && break
+  done
+fi
+
+if [ "$plugged" = true ]; then
+  icon="󰂄"
+else
+  if [ "$cap" -lt 10 ]; then icon="󰁺"
+  elif [ "$cap" -lt 20 ]; then icon="󰁻"
+  elif [ "$cap" -lt 30 ]; then icon="󰁼"
+  elif [ "$cap" -lt 40 ]; then icon="󰁽"
+  elif [ "$cap" -lt 50 ]; then icon="󰁾"
+  elif [ "$cap" -lt 60 ]; then icon="󰁿"
+  elif [ "$cap" -lt 70 ]; then icon="󰂀"
+  elif [ "$cap" -lt 80 ]; then icon="󰂁"
+  elif [ "$cap" -lt 90 ]; then icon="󰂂"
+  else icon="󰁹"; fi
+fi
+
+status_json=$(printf '%s' "$status" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')
+printf '{"capacity":%s,"status":%s,"icon":"%s"}\n' "$cap" "$status_json" "$icon"

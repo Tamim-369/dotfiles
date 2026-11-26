@@ -26,7 +26,7 @@ $character\
 # DIRECTORY
 # ─────────────────────────────
 [directory]
-style = "fg:text_light bg:core_red"
+style = "fg:text_dark bg:core_red"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
@@ -43,11 +43,11 @@ truncation_symbol = "…/"
 [git_branch]
 symbol = ""
 style = "bg:core_mid"
-format = "[ $symbol $branch ](fg:text_light bg:core_mid)"
+format = "[ $symbol $branch ](fg:core_blue bg:core_mid)"
 
 [git_status]
 style = "bg:core_mid"
-format = "[($all_status$ahead_behind )](fg:text_light bg:core_mid)"
+format = "[($all_status$ahead_behind )](fg:core_blue bg:core_mid)"
 
 # ─────────────────────────────
 # LANGUAGES
@@ -55,7 +55,7 @@ format = "[($all_status$ahead_behind )](fg:text_light bg:core_mid)"
 [nodejs]
 symbol = ""
 style = "bg:core_dark"
-format = "[ $symbol ($version) ](fg:core_red bg:core_dark)"
+format = "[ $symbol ($version) ](fg:core_green bg:core_dark)"
 
 [bun]
 symbol = ""
@@ -65,17 +65,17 @@ format = "[ $symbol ($version) ](fg:core_red bg:core_dark)"
 [rust]
 symbol = ""
 style = "bg:core_dark"
-format = "[ $symbol ($version) ](fg:core_red bg:core_dark)"
+format = "[ $symbol ($version) ](fg:core_coral bg:core_dark)"
 
 [golang]
 symbol = ""
 style = "bg:core_dark"
-format = "[ $symbol ($version) ](fg:core_red bg:core_dark)"
+format = "[ $symbol ($version) ](fg:core_blue bg:core_dark)"
 
 [php]
 symbol = ""
 style = "bg:core_dark"
-format = "[ $symbol ($version) ](fg:core_red bg:core_dark)"
+format = "[ $symbol ($version) ](fg:core_green bg:core_dark)"
 
 # ─────────────────────────────
 # TIME
@@ -93,20 +93,22 @@ disabled = true
 
 [character]
 disabled = false
-success_symbol = "[❯](bold core_red)"
-error_symbol = "[❯](bold core_mid)"
+success_symbol = "[❯](bold core_green)"
+error_symbol = "[❯](bold core_coral)"
 
 # ─────────────────────────────
 # PALETTE
 # ─────────────────────────────
 [palettes.custom]
-core_bg     = "#242424"
-core_red    = "#c60a0a"
-core_blue   = "#ff0404"
-core_mid    = "#555555"
-core_dark   = "#303030"
-core_darker = "#242424"
+core_bg     = "#0A0D11"
+core_red    = "#FFB454"
+core_blue   = "#4DD6E8"
+core_green  = "#8FD98A"
+core_coral  = "#FF6B5E"
+core_mid    = "#334155"
+core_dark   = "#1E293B"
+core_darker = "#111827"
 
-text_dark   = "#FFFFFF"
-text_light  = "#FFFFFF"
-text_soft   = "#D0D0D0"
+text_dark   = "#0A0D11"
+text_light  = "#E8EBF0"
+text_soft   = "#5C6879"

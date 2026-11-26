@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Toggle an eww popup window. Usage: popup <window-name|close-all>
+export PATH="$HOME/.local/bin:$PATH"
+EWW="eww -c $HOME/.config/eww"
+name="$1"
+popups=(cal-popup net-popup vol-popup bat-popup power-popup)
+
+active="$($EWW active-windows 2>/dev/null)"
+
+close_all() {
+  for w in "${popups[@]}"; do
+    echo "$active" | grep -q "^${w}:" && $EWW close "$w" >/dev/null 2>&1
+  done
+  echo "$active" | grep -q "^closer:" && $EWW close closer >/dev/null 2>&1
+}
+
+if [ "$name" = "close-all" ]; then
+  close_all
+  exit 0
+fi
+
+if echo "$active" | grep -q "^${name}:"; then
+  $EWW close "$name" >/dev/null 2>&1
+  echo "$active" | grep -q "^closer:" && $EWW close closer >/dev/null 2>&1
+  exit 0
+fi
+
+close_all
+$EWW open closer >/dev/null 2>&1
+$EWW open "$name" >/dev/null 2>&1

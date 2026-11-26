@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Emits i3 workspace list as compact JSON, one line per update.
+print_ws() {
+  i3-msg -t get_workspaces 2>/dev/null | jq -c '.[] | {num:.num,name:.name,focused:.focused,urgent:.urgent,visible:.visible,output:.output}'
+  # jq -c above emits one object per line; better emit one array line. Fix below.
+}
+emit() { i3-msg -t get_workspaces 2>/dev/null | jq -c 'map({num,name,focused,urgent,visible,output})'; }
+emit
+i3-msg -t subscribe -m '["workspace"]' 2>/dev/null | while IFS= read -r _; do emit; done

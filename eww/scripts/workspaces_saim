@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# i3 workspaces - Saimoomedits style glyphs, dynamic 5..10
+# Robust: never exits, restarts subscription on failure.
+
+emit() {
+  ws_json=$(i3-msg -t get_workspaces 2>/dev/null) || ws_json="[]"
+  [ -z "$ws_json" ] && ws_json="[]"
+
+  max=$(echo "$ws_json" | jq '[.[].num] | max // 0' 2>/dev/null) || max=5
+  [ "$max" -lt 5 ] 2>/dev/null && max=5
+  [ "$max" -gt 10 ] 2>/dev/null && max=10
+
+  i=1; while [ "$i" -le 10 ]; do unset "st_$i"; i=$((i + 1)); done
+
+  eval "$(echo "$ws_json" | jq -r '.[] | "st_\(.num)=\(if .focused then "f" elif .urgent then "u" else "" end)o"' 2>/dev/null)" 2>/dev/null || true
+
+  btns=""
+  n=1
+  while [ "$n" -le "$max" ]; do
+    st="$(eval "printf '%s' \"\${st_$n:-}\"")"
+    icon=""; cls="w-unoccupied"
+    case "$st" in
+      *f*) cls="w-focused"; icon="" ;;
+      *u*) cls="w-urgent";  icon="" ;;
+      *o*) cls="w-occupied"; icon="" ;;
+    esac
+    btns="$btns (button :onclick \"i3-msg workspace number $n\" :class \"$cls\" \"$icon\")"
+    n=$((n + 1))
+  done
+
+  printf '(box :class "works" :orientation "h" :halign "start" :space-evenly "false" :spacing 3%s)\n' "$btns"
+}
+
+while true; do
+  emit
+  i3-msg -t subscribe -m '["workspace"]' 2>/dev/null | while IFS= read -r _; do
+    emit
+  done
+  sleep 1
+done

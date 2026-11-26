@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+for d in /sys/class/hwmon/hwmon*/; do
+  [ "$(cat "$d/name" 2>/dev/null)" = "k10temp" ] || continue
+  t=$(cat "$d/temp1_input" 2>/dev/null)
+  [ -n "$t" ] && { echo $((t / 1000)); exit; }
+done
+for z in /sys/class/thermal/thermal_zone*/temp; do
+  t=$(cat "$z" 2>/dev/null)
+  [ -n "$t" ] && { echo $((t / 1000)); exit; }
+done
+echo 0

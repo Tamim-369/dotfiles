@@ -2,27 +2,45 @@ configuration {
     modi: "window";
     window-format: "{w}";
     window-command: "xdotool windowactivate {window}";
+    font: "JetBrainsMono Nerd Font 12";
+}
+
+* {
+    bg:     #12161Ce6;
+    bg-sel: #FFB454;
+    fg:     #E8EBF0;
+    fg-sel: #0A0D11;
+    border: #2A3441;
+    background-color: transparent;
+    text-color: @fg;
 }
 
 window {
-    width: 500px;  /* Adjust width as needed */
-    height: 60px;
+    width: 520px;
+    height: 72px;
     location: center;
     anchor: center;
-    background-color: #2e3440;
+    background-color: @bg;
+    border: 2px;
+    border-color: @border;
+    border-radius: 8px;
+    padding: 10px;
 }
 
 listview {
     layout: horizontal;
     spacing: 10px;
-    padding: 5px;
     lines: 1;
 }
 
 element {
-    orientation: horizontal;
-    padding: 5px;
-    children: [ element-icon ];
+    padding: 8px 10px;
+    border-radius: 6px;
+}
+
+element selected.normal {
+    background-color: @bg-sel;
+    text-color: @fg-sel;
 }
 
 element-icon {
